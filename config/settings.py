@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'usuarios',
     'cargos',
     'pagos',
+    'egresos',
 ]
 
 MIDDLEWARE = [
