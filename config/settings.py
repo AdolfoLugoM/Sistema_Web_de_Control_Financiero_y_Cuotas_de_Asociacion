@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'cargos',
     'pagos',
     'egresos',
+    'reportes',
 ]
 
 MIDDLEWARE = [
