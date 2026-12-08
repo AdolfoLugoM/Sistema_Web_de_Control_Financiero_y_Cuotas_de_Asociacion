@@ -2,6 +2,9 @@
     "python.terminal.useEnvFile": true,
 
     "python.analysis.diagnosticSeverityOverrides": {
-    "reportIncompatibleVariableOverride": "none"
+    "reportIncompatibleVariableOverride": "none",
+    "reportIncompatibleMethodOverride": "none",
+    "reportIndexIssue": "none",
+    "reportOptionalSubscript": "none"
     }
 }

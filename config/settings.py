@@ -138,3 +138,23 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Contraseñas con bcrypt (lo pide el documento). PBKDF2 queda como respaldo para leer hashes viejos.
+# El primero de la lista es el que se usa para guardar contraseñas nuevas (bcrypt, como pide el documento); los demás solo sirven para reconocer hashes viejos.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+]
+
+REST_FRAMEWORK = {
+    # El login se guarda en una sesión (usa la tabla django_session que ya existe)
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    # Por defecto TODA ruta exige haber iniciado sesión
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    # Convierte ReglaNegocioError en respuesta 400 con el mensaje
+    "EXCEPTION_HANDLER": "core.exceptions.manejador_errores",
+}
