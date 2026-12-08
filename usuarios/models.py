@@ -5,8 +5,8 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 # Create your models here.
 
 class Rol(models.TextChoices):
-    ADMIN: "ADMIN", "Administrador"
-    MIEMBRO: "MIEMBRO", "Miembro"
+    ADMIN = "ADMIN", "Administrador"
+    MIEMBRO = "MIEMBRO", "Miembro"
 
 class UsuarioManager(BaseUserManager):
     def create_user(self, correo, password=None, **extra):
