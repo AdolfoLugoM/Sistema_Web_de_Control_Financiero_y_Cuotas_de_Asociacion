@@ -1,6 +1,7 @@
 from django.db import models
 from decimal import Decimal
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
+from django.db.models import Q
 
 # Create your models here.
 
@@ -13,7 +14,7 @@ class UsuarioManager(BaseUserManager):
         if not correo:
             raise ValueError("El correo es obligatorio")
         usuario = self.model(correo=self.normalize_email(correo).lower(), **extra)
-        usuario.set_pasword(password)
+        usuario.set_password(password)
         usuario.save(using=self._db)
         return usuario
 
@@ -36,5 +37,19 @@ class Usuario(AbstractBaseUser):
     USERNAME_FIELD = "correo"
     REQUIRED_FIELDS = ["nombre_completo"]
 
-class Meta:
-    db_table = "usuarios"
+    class Meta:
+        db_table = "usuarios"
+        constraints = [
+            models.CheckConstraint(condition=Q(rol__in=Rol.values),
+                                   name="ck_usuarios_rol"),
+            models.CheckConstraint(condition=Q(cuota_mensual_base__gte=0),
+                                   name="ck_usuarios_cuota"),
+        ]
+
+    @property
+    def is_active(self):
+        return self.activo
+
+    @property
+    def es_admin(self):
+        return self.rol == Rol.ADMIN
