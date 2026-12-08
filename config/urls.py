@@ -23,5 +23,10 @@ urlpatterns = [
     path("api/auth/", include("usuarios.urls")),
     # Rutas del administrador para pagos (la vista exige IsAdmin).
     path("api/admin/pagos/", include("pagos.urls")),
+    # Cargos del administrador.
     path("api/admin/cargos/", include("cargos.urls")),
+    # Egresos (gastos) del administrador.
+    path("api/admin/egresos/", include("egresos.urls")),
+    # Corte de caja y fondo disponible.
+    path("api/admin/reportes/", include("reportes.urls")),
 ]

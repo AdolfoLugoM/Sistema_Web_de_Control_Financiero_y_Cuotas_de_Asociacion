@@ -10,9 +10,19 @@ from .serializers import (CancelarPagoSerializer, PagoSerializer,
                           RegistrarPagoSerializer)
 
 
-# POST /api/admin/pagos/ : registra un pago.
+# /api/admin/pagos/ : GET lista los pagos, POST registra uno. Solo administradores.
 class PagoCrearView(APIView):
     permission_classes = [IsAdmin]   # solo administradores
+
+    # GET /api/admin/pagos/ : lista de pagos, con sus abonos (prefetch_related evita una consulta por cada pago). Filtro opcional ?id_usuario=2.
+    def get(self, request):
+        # Filtro opcional: ?id_usuario=2
+        pagos = Pago.objects.prefetch_related("detalles").order_by(
+            "-fecha_pago", "-id_pago")
+        id_usuario = request.query_params.get("id_usuario")
+        if id_usuario and id_usuario.isdigit():
+            pagos = pagos.filter(usuario_id=int(id_usuario))
+        return Response(PagoSerializer(pagos, many=True).data)
 
     # Flujo: validar datos -> buscar al miembro -> llamar al servicio -> devolver el recibo.
     def post(self, request):
