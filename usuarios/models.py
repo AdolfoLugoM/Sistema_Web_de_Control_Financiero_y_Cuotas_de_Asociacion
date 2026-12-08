@@ -47,7 +47,7 @@ class Usuario(AbstractBaseUser):
         ]
 
     @property
-    def is_active(self):
+    def is_active(self): # pyright: ignore[reportIncompatibleVariableOverride]
         return self.activo
 
     @property
