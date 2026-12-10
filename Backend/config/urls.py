@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -34,4 +36,11 @@ urlpatterns = [
     path("api/mi/pagos/", include("pagos.urls_mi")),
     # Alta, consulta y baja de usuarios por el administrador.
     path("api/admin/usuarios/", include("usuarios.urls_admin")),
+    # Página de login. ensure_csrf_cookie hace que el navegador reciba la cookie "csrftoken".
+    # CSRF = ataque que usa tu sesión abierta para mandar peticiones falsas;
+    # nuestro JavaScript manda esa cookie en un encabezado para demostrar que la petición es legítima.
+    path("", ensure_csrf_cookie(TemplateView.as_view(template_name="index.html"))),
+    # Páginas del frontend: panel del administrador y página del miembro
+    path("panel/", ensure_csrf_cookie(TemplateView.as_view(template_name="panel.html"))),
+    path("mi/", ensure_csrf_cookie(TemplateView.as_view(template_name="mi.html"))),
 ]
