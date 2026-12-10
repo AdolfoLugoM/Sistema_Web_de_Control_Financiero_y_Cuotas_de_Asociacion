@@ -1,0 +1,286 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel de administración</title>
+    <link rel="stylesheet" href="{% static 'CSS/estilos.css' %}">
+</head>
+<body>
+    <header class="barra">
+        <h1>Panel de administración</h1>
+        <button id="btn-salir">Salir</button>
+    </header>
+
+    <nav class="menu" id="menu">
+        <button data-seccion="resumen" class="activo">Resumen</button>
+        <button data-seccion="cargos">Cargos</button>
+        <button data-seccion="pagos">Pagos</button>
+        <button data-seccion="egresos">Egresos</button>
+        <button data-seccion="corte">Corte de caja</button>
+        <button data-seccion="usuarios">Usuarios</button>
+    </nav>
+
+    <main class="contenido">
+        <section id="resumen" class="seccion visible">
+            <h2>Resumen del fondo</h2>
+            <div class="tarjetas">
+                <div class="dato"><span>Total recaudado</span><strong id="recaudado">-</strong></div>
+                <div class="dato"><span>Total gastado</span><strong id="gastado">-</strong></div>
+                <div class="dato"><span>Saldo disponible</span><strong id="saldo">-</strong></div>
+            </div>
+
+        </section>
+                <section id="cargos" class="seccion">
+            <h2>Cargos</h2>
+            <form id="form-cargo" class="formulario">
+                <h3>Nuevo cargo</h3>
+                <div class="rejilla">
+                    <div>
+                        <label for="c-socio">Socio</label>
+                        <select id="c-socio" required></select>
+                    </div>
+                    <div>
+                        <label for="c-tipo">Tipo</label>
+                        <select id="c-tipo" required>
+                            <option value="CUOTA_MENSUAL">Cuota mensual</option>
+                            <option value="EXTRAORDINARIO">Extraordinario</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="c-concepto">Concepto</label>
+                        <input id="c-concepto" type="text" maxlength="150" required>
+                    </div>
+                    <div>
+                        <label for="c-monto">Monto</label>
+                        <input id="c-monto" type="number" step="0.01" min="0.01" required>
+                    </div>
+                    <div>
+                        <label for="c-mes">Mes (opcional)</label>
+                        <input id="c-mes" type="number" min="1" max="12">
+                    </div>
+                    <div>
+                        <label for="c-anio">Año (opcional)</label>
+                        <input id="c-anio" type="number" min="2000">
+                    </div>
+                    <div>
+                        <label for="c-emision">Fecha de emisión</label>
+                        <input id="c-emision" type="date" required>
+                    </div>
+                    <div>
+                        <label for="c-vence">Vence (opcional)</label>
+                        <input id="c-vence" type="date">
+                    </div>
+                </div>
+                <button type="submit">Crear cargo</button>
+                <p id="c-mensaje" class="mensaje"></p>
+            </form>
+
+            <div class="tabla-caja">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Socio</th><th>Concepto</th><th>Emisión</th>
+                            <th class="num">Total</th><th class="num">Pagado</th>
+                            <th class="num">Saldo</th><th>Estatus</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-cargos"></tbody>
+                </table>
+            </div>
+
+        </section>
+                <section id="pagos" class="seccion">
+            <h2>Pagos</h2>
+            <form id="form-pago" class="formulario">
+                <h3>Registrar pago</h3>
+                <div class="rejilla">
+                    <div>
+                        <label for="p-socio">Socio</label>
+                        <select id="p-socio" required></select>
+                    </div>
+                    <div>
+                        <label for="p-metodo">Método de pago</label>
+                        <select id="p-metodo" required>
+                            <option value="EFECTIVO">Efectivo</option>
+                            <option value="TRANSFERENCIA">Transferencia</option>
+                            <option value="TARJETA">Tarjeta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="p-referencia">Referencia (opcional)</label>
+                        <input id="p-referencia" type="text" maxlength="80">
+                    </div>
+                </div>
+
+                <h4>¿A qué cargos abona? (deja vacío los que no pague)</h4>
+                <div id="p-cargos"></div>
+
+                <button type="submit">Registrar pago</button>
+                <p id="p-mensaje" class="mensaje"></p>
+            </form>
+
+            <div class="tabla-caja">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Socio</th><th>Fecha</th><th class="num">Monto</th>
+                            <th>Método</th><th>Estado</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-pagos"></tbody>
+                </table>
+            </div>
+
+        </section>
+                <section id="egresos" class="seccion">
+            <h2>Egresos</h2>
+            <form id="form-egreso" class="formulario">
+                <h3>Registrar egreso</h3>
+                <div class="rejilla">
+                    <div>
+                        <label for="e-concepto">Concepto</label>
+                        <input id="e-concepto" type="text" maxlength="150" required>
+                    </div>
+                    <div>
+                        <label for="e-categoria">Categoría</label>
+                        <input id="e-categoria" type="text" maxlength="60" required>
+                    </div>
+                    <div>
+                        <label for="e-monto">Monto</label>
+                        <input id="e-monto" type="number" step="0.01" min="0.01" required>
+                    </div>
+                    <div>
+                        <label for="e-comprobante">Comprobante (opcional)</label>
+                        <input id="e-comprobante" type="text" maxlength="100">
+                    </div>
+                </div>
+                <button type="submit">Registrar egreso</button>
+                <p id="e-mensaje" class="mensaje"></p>
+            </form>
+
+            <div class="tabla-caja">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Fecha</th><th>Concepto</th><th>Categoría</th>
+                            <th class="num">Monto</th><th>Comprobante</th><th>Registró</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-egresos"></tbody>
+                </table>
+            </div>
+
+        </section>
+                <section id="corte" class="seccion">
+            <h2>Corte de caja</h2>
+            <form id="form-corte" class="formulario">
+                <div class="rejilla">
+                    <div>
+                        <label for="k-desde">Desde</label>
+                        <input id="k-desde" type="date" required>
+                    </div>
+                    <div>
+                        <label for="k-hasta">Hasta</label>
+                        <input id="k-hasta" type="date" required>
+                    </div>
+                </div>
+                <button type="submit">Ver corte</button>
+                <a id="k-csv" class="boton-link oculto" href="#">Descargar CSV (Excel)</a>
+                <p id="k-mensaje" class="mensaje"></p>
+            </form>
+
+            <div class="tarjetas cinco">
+                <div class="dato"><span>Saldo inicial</span><strong id="k-inicial">-</strong></div>
+                <div class="dato"><span>Ingresos</span><strong id="k-ingresos">-</strong></div>
+                <div class="dato"><span>Egresos</span><strong id="k-egresos">-</strong></div>
+                <div class="dato"><span>Flujo neto</span><strong id="k-neto">-</strong></div>
+                <div class="dato"><span>Saldo final</span><strong id="k-final">-</strong></div>
+            </div>
+
+            <h3>Ingresos por método de pago</h3>
+            <div class="tabla-caja"><table>
+                <thead><tr><th>Método</th><th class="num">Total</th></tr></thead>
+                <tbody id="t-metodo"></tbody>
+            </table></div>
+
+            <h3>Ingresos por socio</h3>
+            <div class="tabla-caja"><table>
+                <thead><tr><th>No. socio</th><th>Nombre</th><th class="num">Total</th></tr></thead>
+                <tbody id="t-miembro"></tbody>
+            </table></div>
+
+            <h3>Ingresos por concepto</h3>
+            <div class="tabla-caja"><table>
+                <thead><tr><th>Tipo</th><th>Concepto</th><th class="num">Total</th></tr></thead>
+                <tbody id="t-concepto"></tbody>
+            </table></div>
+
+            <h3>Egresos por categoría</h3>
+            <div class="tabla-caja"><table>
+                <thead><tr><th>Categoría</th><th class="num">Total</th></tr></thead>
+                <tbody id="t-categoria"></tbody>
+            </table></div>
+        </section>
+                <section id="usuarios" class="seccion">
+            <h2>Usuarios</h2>
+
+            <form id="form-usuario" class="formulario">
+                <h3>Nuevo usuario</h3>
+                <div class="rejilla">
+                    <div>
+                        <label for="u-nombre">Nombre completo</label>
+                        <input id="u-nombre" type="text" maxlength="120" required>
+                    </div>
+                    <div>
+                        <label for="u-correo">Correo</label>
+                        <input id="u-correo" type="email" maxlength="100" required autocomplete="off">
+                    </div>
+                    <div>
+                        <label for="u-password">Contraseña</label>
+                        <input id="u-password" type="password" required autocomplete="new-password">
+                    </div>
+                    <div>
+                        <label for="u-numero">No. de socio (opcional)</label>
+                        <input id="u-numero" type="text" maxlength="20">
+                    </div>
+                    <div>
+                        <label for="u-cuota">Cuota mensual base (opcional)</label>
+                        <input id="u-cuota" type="number" step="0.01" min="0">
+                    </div>
+                    <div>
+                        <label for="u-rol">Rol</label>
+                        <select id="u-rol">
+                            <option value="MIEMBRO">Miembro</option>
+                            <option value="ADMIN">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Crear usuario</button>
+                <p id="u-mensaje" class="mensaje"></p>
+            </form>
+
+            <div class="tabla-caja">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th><th>No. socio</th><th>Nombre</th><th>Correo</th>
+                            <th>Rol</th><th class="num">Cuota base</th><th>Estado</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-usuarios"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'JS/api.js' %}"></script>
+    <script src="{% static 'JS/panel.js' %}"></script>
+    <script src="{% static 'JS/cargos.js' %}"></script>
+    <script src="{% static 'JS/pagos.js' %}"></script>
+    <script src="{% static 'JS/egresos.js' %}"></script>
+    <script src="{% static 'JS/corte.js' %}"></script>
+    <script src="{% static 'JS/usuarios.js' %}"></script>
+</body>
+</html>

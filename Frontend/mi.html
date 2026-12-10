@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi cuenta</title>
+    <link rel="stylesheet" href="{% static 'CSS/estilos.css' %}">
+</head>
+<body>
+    <header class="barra">
+        <h1>Mi cuenta</h1>
+        <button id="btn-salir">Salir</button>
+    </header>
+
+    <main class="contenido">
+        <div class="tarjetas">
+            <div class="dato"><span>Saldo pendiente total</span><strong id="saldo-total">-</strong></div>
+            <div class="dato"><span>Cargos abiertos</span><strong id="abiertos">-</strong></div>
+        </div>
+
+        <h2>Mis cargos</h2>
+        <div class="tabla-caja">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Concepto</th><th>Emisión</th><th>Vence</th>
+                        <th class="num">Total</th><th class="num">Pagado</th>
+                        <th class="num">Saldo</th><th>Estatus</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-cargos"></tbody>
+            </table>
+        </div>
+
+        <h2>Mis pagos</h2>
+        <div class="tabla-caja">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha</th><th class="num">Monto</th><th>Método</th>
+                        <th>Referencia</th><th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-pagos"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="{% static 'JS/api.js' %}"></script>
+    <script src="{% static 'JS/mi.js' %}"></script>
+</body>
+</html>
