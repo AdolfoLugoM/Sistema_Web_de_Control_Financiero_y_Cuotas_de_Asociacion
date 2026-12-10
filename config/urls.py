@@ -32,4 +32,5 @@ urlpatterns = [
     # Rutas del miembro (solo lectura, solo sus propios datos).
     path("api/mi/cargos/", include("cargos.urls_mi")),
     path("api/mi/pagos/", include("pagos.urls_mi")),
+    path("api/admin/usuarios/", include("usuarios.urls_admin")),
 ]

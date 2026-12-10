@@ -1,9 +1,14 @@
 from django.contrib.auth import authenticate, login, logout
+from django.shortcuts import get_object_or_404
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import LoginSerializer
+from core.permissions import IsAdmin
+from . import services
+from .models import Rol, Usuario
+from .serializers import (ActualizarUsuarioSerializer, CrearUsuarioSerializer,
+                          LoginSerializer, UsuarioSerializer)
 
 
 # Vista de login: POST /api/auth/login/ . Las vistas solo reciben y validan; las reglas viven en services.
@@ -36,3 +41,41 @@ class LogoutView(APIView):
     def post(self, request):   # exige sesión por el permiso por defecto
         logout(request)
         return Response(status=204)
+
+# GET /api/admin/usuarios/ lista socios; POST crea uno. Solo administradores.
+class UsuarioListaCrearView(APIView):
+    permission_classes = [IsAdmin]
+
+    def get(self, request):
+        # Filtros opcionales: ?rol=MIEMBRO  y  ?activo=true
+        usuarios = Usuario.objects.all().order_by("id_usuario")
+        rol = request.query_params.get("rol")
+        activo = request.query_params.get("activo")
+        if rol in Rol.values:
+            usuarios = usuarios.filter(rol=rol)
+        if activo in ("true", "false"):
+            usuarios = usuarios.filter(activo=(activo == "true"))
+        return Response(UsuarioSerializer(usuarios, many=True).data)
+
+    def post(self, request):
+        s = CrearUsuarioSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        usuario = services.crear_usuario(admin=request.user, **s.validated_data)
+        return Response(UsuarioSerializer(usuario).data, status=201)
+
+
+# GET /api/admin/usuarios/<id>/ detalle; PATCH edita solo lo que se mande.
+class UsuarioDetalleView(APIView):
+    permission_classes = [IsAdmin]
+
+    def get(self, request, id_usuario):
+        usuario = get_object_or_404(Usuario, pk=id_usuario)
+        return Response(UsuarioSerializer(usuario).data)
+
+    def patch(self, request, id_usuario):
+        usuario = get_object_or_404(Usuario, pk=id_usuario)
+        s = ActualizarUsuarioSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        usuario = services.actualizar_usuario(
+            admin=request.user, usuario=usuario, **s.validated_data)
+        return Response(UsuarioSerializer(usuario).data)
