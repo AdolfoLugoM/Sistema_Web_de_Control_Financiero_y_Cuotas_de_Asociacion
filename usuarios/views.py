@@ -60,11 +60,12 @@ class UsuarioListaCrearView(APIView):
     def post(self, request):
         s = CrearUsuarioSerializer(data=request.data)
         s.is_valid(raise_exception=True)
+        # **s.validated_data pasa al servicio solo los campos ya validados.
         usuario = services.crear_usuario(admin=request.user, **s.validated_data)
         return Response(UsuarioSerializer(usuario).data, status=201)
 
 
-# GET /api/admin/usuarios/<id>/ detalle; PATCH edita solo lo que se mande.
+# GET /api/admin/usuarios/<id>/ detalle; PATCH edita solo lo que se mande. Dar de baja = PATCH con activo false (no se borran usuarios para no perder su historial).
 class UsuarioDetalleView(APIView):
     permission_classes = [IsAdmin]
 
