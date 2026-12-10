@@ -65,6 +65,7 @@ class MiCargoDetalleView(APIView):
     permission_classes = [IsMiembro]
 
     def get(self, request, id_cargo):
+        # Protección contra IDOR (referencia directa insegura a objetos: ver datos de otro cambiando el id en la URL).
         # Si el cargo es de otro socio, responde 404 (no se revela que existe)
         cargo = get_object_or_404(Cargo, pk=id_cargo, usuario=request.user)
         return Response(CargoSerializer(cargo).data)
@@ -75,6 +76,7 @@ class MiResumenView(APIView):
     permission_classes = [IsMiembro]
 
     def get(self, request):
+        # aggregate(Sum) suma todos los saldos; Coalesce devuelve 0.00 si el socio no tiene cargos.
         cargos = Cargo.objects.filter(usuario=request.user)
         total = cargos.aggregate(
             t=Coalesce(Sum("saldo_pendiente"), Decimal("0.00")))["t"]

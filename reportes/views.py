@@ -13,7 +13,7 @@ class CorteCajaView(APIView):
 
     def get(self, request):
         # Ejemplo: /api/admin/reportes/corte-caja/?desde=2026-12-01&hasta=2026-12-31
-        # Las fechas llegan por la URL (query_params), no en un JSON.
+        # Las fechas llegan por la URL (query_params), no en un JSON (formato de texto para enviar datos).
         s = RangoFechasSerializer(data=request.query_params)
         s.is_valid(raise_exception=True)
         d = s.validated_data

@@ -21,7 +21,7 @@ class Aplicacion:
     monto: Decimal
 
 
-# atomic: todo lo de la función es UNA sola operación; si algo falla a la mitad se deshace todo (rollback). Es la A de ACID.
+# atomic: todo lo de la función es UNA sola operación; si algo falla a la mitad se deshace todo (rollback). Es la A de ACID (Atomicidad, Consistencia, Aislamiento y Durabilidad: las garantías de una transacción; la A significa que se hace todo o no se hace nada).
 @transaction.atomic
 def registrar_pago(*, admin: Usuario, miembro: Usuario, metodo_pago: str,
                    aplicaciones: list[Aplicacion], referencia: str | None = None,
@@ -37,7 +37,7 @@ def registrar_pago(*, admin: Usuario, miembro: Usuario, metodo_pago: str,
         raise ReglaNegocioError("Un cargo aparece dos veces en el mismo pago")
 
     # Bloquea las filas de los cargos (evita que dos pagos choquen).
-    # El filtro por miembro impide abonar a cargos ajenos (IDOR).
+    # El filtro por miembro impide abonar a cargos ajenos (IDOR: referencia directa insegura a objetos, es decir, acceder a datos de otro usuario solo cambiando un id).
     # select_for_update bloquea estas filas mientras dura la transacción, así dos pagos simultáneos al mismo cargo no se pisan.
     cargos = {
         c.pk: c

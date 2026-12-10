@@ -3,7 +3,8 @@ from rest_framework.permissions import BasePermission
 from usuarios.models import Rol
 
 
-# DRF ejecuta has_permission antes de cada vista; si devuelve False responde 403. IsAdmin: solo rol ADMIN.
+# Control de acceso por roles (RBAC: Role-Based Access Control, o control de acceso basado en roles).
+# DRF (Django REST framework, la librería que arma la API) ejecuta has_permission antes de cada vista; si devuelve False responde 403. IsAdmin: solo rol ADMIN.
 class IsAdmin(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user and request.user.is_authenticated

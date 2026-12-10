@@ -63,6 +63,7 @@ class MisPagosView(APIView):
     permission_classes = [IsMiembro]
 
     def get(self, request):
+        # filter(usuario=request.user): solo los pagos propios (anti-IDOR: nunca se acepta un id de usuario desde afuera).
         pagos = Pago.objects.filter(usuario=request.user).prefetch_related(
             "detalles").order_by("-fecha_pago", "-id_pago")
         return Response(PagoSerializer(pagos, many=True).data)
