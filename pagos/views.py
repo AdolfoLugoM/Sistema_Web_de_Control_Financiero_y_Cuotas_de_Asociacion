@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.permissions import IsAdmin
+from core.permissions import IsAdmin, IsMiembro
 from usuarios.models import Usuario
 from . import services
 from .models import Pago
@@ -57,3 +57,12 @@ class PagoCancelarView(APIView):
         pago = services.cancelar_pago(
             admin=request.user, pago_id=id_pago, motivo=s.validated_data["motivo"])
         return Response(PagoSerializer(pago).data)
+
+# GET /api/mi/pagos/ : solo los pagos de quien inició sesión.
+class MisPagosView(APIView):
+    permission_classes = [IsMiembro]
+
+    def get(self, request):
+        pagos = Pago.objects.filter(usuario=request.user).prefetch_related(
+            "detalles").order_by("-fecha_pago", "-id_pago")
+        return Response(PagoSerializer(pagos, many=True).data)

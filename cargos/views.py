@@ -1,8 +1,13 @@
+from decimal import Decimal
+
+from django.db.models import Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.permissions import IsAdmin
+from core.dinero import decimales_a_texto
+from core.permissions import IsAdmin, IsMiembro
 from usuarios.models import Usuario
 from . import services
 from .models import Cargo, EstatusCargo
@@ -40,3 +45,39 @@ class CargoListaCrearView(APIView):
             periodo_mes=d.get("periodo_mes"), periodo_anio=d.get("periodo_anio"),
         )
         return Response(CargoSerializer(cargo).data, status=201)
+
+# GET /api/mi/cargos/ : solo los cargos de quien inició sesión.
+class MisCargosView(APIView):
+    permission_classes = [IsMiembro]   # solo miembros, solo lectura
+
+    def get(self, request):
+        # filter(usuario=request.user): nunca se recibe un id desde afuera
+        cargos = Cargo.objects.filter(usuario=request.user).order_by(
+            "-fecha_emision", "-id_cargo")
+        estatus = request.query_params.get("estatus")
+        if estatus in EstatusCargo.values:
+            cargos = cargos.filter(estatus=estatus)
+        return Response(CargoSerializer(cargos, many=True).data)
+
+
+# GET /api/mi/cargos/<id>/ : detalle de uno de MIS cargos.
+class MiCargoDetalleView(APIView):
+    permission_classes = [IsMiembro]
+
+    def get(self, request, id_cargo):
+        # Si el cargo es de otro socio, responde 404 (no se revela que existe)
+        cargo = get_object_or_404(Cargo, pk=id_cargo, usuario=request.user)
+        return Response(CargoSerializer(cargo).data)
+
+
+# GET /api/mi/cargos/resumen/ : cuánto debo en total.
+class MiResumenView(APIView):
+    permission_classes = [IsMiembro]
+
+    def get(self, request):
+        cargos = Cargo.objects.filter(usuario=request.user)
+        total = cargos.aggregate(
+            t=Coalesce(Sum("saldo_pendiente"), Decimal("0.00")))["t"]
+        abiertos = cargos.exclude(estatus=EstatusCargo.LIQUIDADO).count()
+        return Response(decimales_a_texto(
+            {"saldo_pendiente_total": total, "cargos_abiertos": abiertos}))

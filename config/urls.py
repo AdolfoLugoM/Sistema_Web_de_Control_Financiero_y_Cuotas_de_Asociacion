@@ -29,4 +29,6 @@ urlpatterns = [
     path("api/admin/egresos/", include("egresos.urls")),
     # Corte de caja y fondo disponible.
     path("api/admin/reportes/", include("reportes.urls")),
+    path("api/mi/cargos/", include("cargos.urls_mi")),
+    path("api/mi/pagos/", include("pagos.urls_mi")),
 ]
