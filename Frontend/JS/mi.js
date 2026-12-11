@@ -11,11 +11,7 @@ function celda(texto, clase) {
     return td;
 }
 
-// Botón Salir: cierra la sesión y regresa al login
-document.getElementById("btn-salir").addEventListener("click", async () => {
-    await api("/api/auth/logout/", { method: "POST" });
-    window.location.href = "/";
-});
+// (El cierre de sesión ahora se hace desde la etiqueta del perfil: ver api.js)
 
 // Tarjetas de resumen. También sirve de guardia: sin sesión de miembro, vuelve al login.
 async function cargarResumen() {
@@ -84,3 +80,5 @@ async function cargarPagos() {
 cargarResumen();
 cargarCargos();
 cargarPagos();
+
+mostrarPerfil("MIEMBRO");

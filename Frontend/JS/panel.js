@@ -13,11 +13,7 @@ document.getElementById("menu").addEventListener("click", (evento) => {
     document.getElementById(boton.dataset.seccion).classList.add("visible");
 });
 
-// Botón Salir: cierra la sesión y regresa al login
-document.getElementById("btn-salir").addEventListener("click", async () => {
-    await api("/api/auth/logout/", { method: "POST" });
-    window.location.href = "/";
-});
+// (El cierre de sesión ahora se hace desde la etiqueta del perfil: ver api.js)
 
 // Al abrir el panel pedimos el fondo a la API. Esto también sirve de "guardia":
 // si no hay sesión o el usuario no es admin, la API contesta 401/403 y lo regresamos al login.
@@ -32,3 +28,5 @@ async function cargarResumen() {
     document.getElementById("saldo").textContent = pesos(r.datos.saldo_disponible);
 }
 cargarResumen();
+
+mostrarPerfil("ADMIN");

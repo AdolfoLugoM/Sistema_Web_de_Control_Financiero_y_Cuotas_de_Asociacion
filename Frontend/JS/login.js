@@ -16,6 +16,8 @@ formulario.addEventListener("submit", async (evento) => {
     });
 
     if (r.ok) {
+        // Guardamos quién entró, para mostrarlo en la barra superior
+        sessionStorage.setItem("perfil", JSON.stringify({ nombre: r.datos.nombre_completo, rol: r.datos.rol }));
         // Según el rol, mandamos al usuario a su pantalla
         window.location.href = r.datos.rol === "ADMIN" ? "/panel/" : "/mi/";
     } else {

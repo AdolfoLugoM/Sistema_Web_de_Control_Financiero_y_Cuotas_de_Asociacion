@@ -6,11 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mi cuenta</title>
     <link rel="stylesheet" href="{% static 'CSS/estilos.css' %}">
+    <script src="{% static 'JS/tema.js' %}"></script>
 </head>
 <body>
     <header class="barra">
         <h1>Mi cuenta</h1>
-        <button id="btn-salir">Salir</button>
+        <button type="button" id="perfil" class="perfil"></button>
+        <button type="button" id="btn-tema" class="btn-tema" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+            <svg class="icono-luna" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icono-sol" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"/>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+        </button>
     </header>
 
     <main class="contenido">
@@ -46,6 +56,17 @@
             </table>
         </div>
     </main>
+
+    <div id="modal-salir" class="modal oculto">
+        <div class="modal-caja">
+            <h3>Cerrar sesión</h3>
+            <p>¿Deseas salir?</p>
+            <div class="modal-botones">
+                <button type="button" id="salir-cancelar" class="btn-gris">Cancelar</button>
+                <button type="button" id="salir-confirmar" class="btn-rojo">Salir</button>
+            </div>
+        </div>
+    </div>
 
     <script src="{% static 'JS/api.js' %}"></script>
     <script src="{% static 'JS/mi.js' %}"></script>

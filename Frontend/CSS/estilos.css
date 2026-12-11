@@ -95,21 +95,35 @@ button:disabled {
     background: #334155; 
 }
 
-.menu { 
-    display: flex; 
-    gap: .5rem; 
-    flex-wrap: wrap; 
-    padding: 1rem 1.5rem 0; 
-    max-width: 900px;
-    margin: 0 auto;   /* el menú queda centrado y alineado con el contenido */
+/* Panel con barra lateral (sidebar) a la izquierda y contenido a la derecha */
+.panel {
+    display: flex;
+    align-items: stretch;
+    min-height: calc(100vh - 3.4rem);
 }
 
-.menu button { 
-    margin: 0; 
-    width: auto; 
-    background: #e2e8f0; 
-    color: #0f172a; 
-    padding: .5rem 1rem; 
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    width: 210px;
+    flex-shrink: 0;
+    padding: 1rem;
+    background: #fff;
+    border-right: 1px solid #e2e8f0;
+}
+
+.menu button {
+    display: flex;               /* icono + texto en una fila */
+    align-items: center;
+    justify-content: flex-start; /* todo pegado a la izquierda */
+    gap: .75rem;
+    margin: 0;
+    width: 100%;
+    text-align: left;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: .65rem 1rem;
 }
 
 .menu button.activo { 
@@ -118,6 +132,8 @@ button:disabled {
 }
 
 .contenido { 
+    flex: 1;
+    min-width: 0;
     padding: 1.5rem; 
     max-width: 900px; 
     margin: 0 auto;   /* centra todo el contenido (formularios, tablas y tarjetas) */
@@ -305,4 +321,231 @@ aunque una etiqueta ocupe 2 líneas */
 
 .inactivo { 
     color: #94a3b8; 
+}
+
+/* ---------- Centrado general ---------- */
+.contenido h2,
+.contenido h3,
+.contenido h4 { 
+    text-align: center; 
+}
+
+.formulario { 
+    text-align: center;
+}          /* títulos, etiquetas, botones y mensajes */
+
+.formulario input,
+.formulario select { 
+    text-align: center; 
+    text-align-last: center; 
+}
+
+.dato { 
+    text-align: center; 
+}                /* tarjetas de dinero */
+
+th, td, .num { 
+    text-align: center; 
+}         /* tablas */
+
+.barra h1 { 
+    text-align: left; 
+}
+
+/* ---------- Perfil en la barra superior ---------- */
+.perfil {
+    position: fixed;     /* fija en la ventana: siempre visible, aunque se haga scroll */
+    left: 1rem;
+    bottom: 1rem;        /* esquina inferior izquierda */
+    z-index: 10;
+    font-size: .9rem;
+    color: #cbd5e1;
+    background: #1e293b;
+    padding: .4rem .9rem;
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.25);
+    width: auto;         /* ahora es un botón: se anulan los estilos generales de button */
+    margin: 0;
+    border: 0;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.perfil:hover {
+    background: #334155;
+}
+
+/* En pantallas chicas el sidebar pasa arriba, en fila */
+@media (max-width: 700px) {
+    .panel { flex-direction: column; }
+    .menu { width: auto; flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid #e2e8f0; }
+    .menu button { width: auto; }
+}
+
+/* ---------- Ventana de confirmación para salir ---------- */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, .55);
+}
+
+.modal.oculto {
+    display: none;
+}
+
+.modal-caja {
+    background: #fff;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+
+.modal-caja h3 {
+    margin: 0 0 .5rem;
+}
+
+.modal-botones {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.25rem;
+}
+
+.modal-botones button {
+    flex: 1;             /* los dos botones miden exactamente lo mismo */
+    width: auto;
+    margin: 0;
+    padding: .6rem 0;
+}
+
+.btn-rojo {
+    background: #dc2626;
+    color: #fff;
+}
+
+.btn-rojo:hover {
+    background: #b91c1c;
+}
+
+.btn-gris {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+/* ---------- Botón de tema (luna / sol) ---------- */
+.btn-tema {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: .45rem .6rem;
+    color: #fff;
+    cursor: pointer;
+}
+
+.btn-tema:hover {
+    background: #475569;
+}
+
+.icono-sol {
+    display: none;
+}
+
+/* ---------- Tema oscuro ---------- */
+[data-tema="oscuro"] {
+    color-scheme: dark;
+}
+
+[data-tema="oscuro"] .icono-luna {
+    display: none;
+}
+
+[data-tema="oscuro"] .icono-sol {
+    display: block;
+}
+
+[data-tema="oscuro"] body {
+    background: #0b1220;
+    color: #e2e8f0;
+}
+
+[data-tema="oscuro"] .tarjeta,
+[data-tema="oscuro"] .dato,
+[data-tema="oscuro"] .formulario,
+[data-tema="oscuro"] .tabla-caja,
+[data-tema="oscuro"] .menu,
+[data-tema="oscuro"] .modal-caja {
+    background: #111b2e;
+}
+
+[data-tema="oscuro"] .menu {
+    border-right-color: #1f2a44;
+}
+
+[data-tema="oscuro"] .menu button {
+    background: #1e293b;
+    color: #e2e8f0;
+}
+
+[data-tema="oscuro"] .menu button.activo {
+    background: #2563eb;
+    color: #fff;
+}
+
+[data-tema="oscuro"] input,
+[data-tema="oscuro"] select,
+[data-tema="oscuro"] .formulario input,
+[data-tema="oscuro"] .formulario select {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-color: #334155;
+}
+
+[data-tema="oscuro"] th {
+    background: #0f172a;
+    color: #94a3b8;
+}
+
+[data-tema="oscuro"] th,
+[data-tema="oscuro"] td,
+[data-tema="oscuro"] .fila-cargo {
+    border-bottom-color: #1f2a44;
+}
+
+[data-tema="oscuro"] .dato span {
+    color: #94a3b8;
+}
+
+[data-tema="oscuro"] .btn-gris {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+/* ---------- Etiqueta del perfil según el tema ---------- */
+[data-tema="claro"] .perfil {
+    background: #e2e8f0;
+    color: #0f172a;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .2);
+}
+
+[data-tema="claro"] .perfil:hover {
+    background: #cbd5e1;
+}
+
+[data-tema="oscuro"] .perfil {
+    background: #1e293b;
+    color: #cbd5e1;
+}
+
+[data-tema="oscuro"] .perfil:hover {
+    background: #334155;
+}
+
+.menu button svg {
+    flex-shrink: 0;
 }
