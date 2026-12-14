@@ -7,7 +7,10 @@ from .models import Cargo, TipoCargo
 
 # Valida los datos para crear un cargo (solo formato; las reglas están en services.crear_cargo).
 class CrearCargoSerializer(serializers.Serializer):
-    id_usuario = serializers.IntegerField()
+    # Opcional: no se manda cuando el cargo es para todo el padrón.
+    id_usuario = serializers.IntegerField(required=False, allow_null=True)
+    # true = cargo extraordinario para todos los miembros activos.
+    todo_el_padron = serializers.BooleanField(default=False)
     # Solo acepta CUOTA_MENSUAL o EXTRAORDINARIO.
     tipo_cargo = serializers.ChoiceField(choices=TipoCargo.choices)
     concepto = serializers.CharField(max_length=150)
@@ -20,6 +23,19 @@ class CrearCargoSerializer(serializers.Serializer):
     periodo_anio = serializers.IntegerField(required=False, allow_null=True)
     fecha_emision = serializers.DateField()
     fecha_vencimiento = serializers.DateField(required=False, allow_null=True)
+        # validate() revisa los campos juntos, no uno por uno.
+    def validate(self, datos):
+        if datos["todo_el_padron"]:
+            # El documento solo permite asignar a todo el padrón los cargos extraordinarios.
+            if datos["tipo_cargo"] != TipoCargo.EXTRAORDINARIO:
+                raise serializers.ValidationError(
+                    "Solo los cargos extraordinarios se asignan a todo el padrón")
+            if datos.get("id_usuario"):
+                raise serializers.ValidationError(
+                    "No mandes id_usuario si el cargo es para todo el padrón")
+        elif not datos.get("id_usuario"):
+            raise serializers.ValidationError({"id_usuario": "Elige un miembro"})
+        return datos
 
 
 # Forma en que se devuelve un cargo en las respuestas.

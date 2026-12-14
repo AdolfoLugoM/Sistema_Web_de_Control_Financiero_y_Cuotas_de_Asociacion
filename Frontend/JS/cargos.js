@@ -17,6 +17,11 @@ async function cargarSocios() {
     if (!r.ok) return;
     const lista = document.getElementById("c-socio");
     lista.innerHTML = "";
+        // Primera opción: el cargo se asigna a todos los miembros activos
+    const todos = document.createElement("option");
+    todos.value = "TODOS";
+    todos.textContent = "Todo el padrón (solo extraordinario)";
+    lista.appendChild(todos);
     r.datos.forEach(u => {
         nombresSocios[u.id_usuario] = u.nombre_completo;
         if (u.rol === "MIEMBRO" && u.activo) {
@@ -75,11 +80,13 @@ document.getElementById("form-cargo").addEventListener("submit", async (evento) 
     evento.preventDefault();
     const mensaje = document.getElementById("c-mensaje");
     const valor = (id) => document.getElementById(id).value;
+    const paraTodos = valor("c-socio") === "TODOS";
 
     const r = await api("/api/admin/cargos/", {
         method: "POST",
         body: {
-        id_usuario: Number(valor("c-socio")),
+        id_usuario: paraTodos ? null : Number(valor("c-socio")),
+        todo_el_padron: paraTodos,
         tipo_cargo: valor("c-tipo"),
         concepto: valor("c-concepto"),
         monto_total: valor("c-monto"),
@@ -92,7 +99,10 @@ document.getElementById("form-cargo").addEventListener("submit", async (evento) 
 
     if (r.ok) {
         mensaje.className = "mensaje ok";
-        mensaje.textContent = "Cargo creado";
+        // En el padrón la API devuelve una lista: decimos cuántos cargos se crearon
+        mensaje.textContent = paraTodos
+            ? `Cargo creado para ${r.datos.length} miembros`
+            : "Cargo creado";
         document.getElementById("c-concepto").value = "";
         document.getElementById("c-monto").value = "";
         cargarCargos();                      // refresca la tabla

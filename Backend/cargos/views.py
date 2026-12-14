@@ -36,6 +36,14 @@ class CargoListaCrearView(APIView):
         s = CrearCargoSerializer(data=request.data)
         s.is_valid(raise_exception=True)
         d = s.validated_data
+                # Todo el padrón: un cargo por cada miembro activo; responde con la lista.
+        if d["todo_el_padron"]:
+            cargos = services.crear_cargo_extraordinario_padron(
+                admin=request.user, concepto=d["concepto"],
+                monto_total=d["monto_total"], fecha_emision=d["fecha_emision"],
+                fecha_vencimiento=d.get("fecha_vencimiento"),
+            )
+            return Response(CargoSerializer(cargos, many=True).data, status=201)
         miembro = get_object_or_404(Usuario, pk=d["id_usuario"])
         cargo = services.crear_cargo(
             admin=request.user, miembro=miembro, tipo_cargo=d["tipo_cargo"],
