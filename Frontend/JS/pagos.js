@@ -40,22 +40,49 @@ async function cargarCargosDelSocio() {
         contenedor.textContent = "Este socio no tiene cargos pendientes.";
         return;
     }
-    pendientes.forEach(c => {
-        const fila = document.createElement("div");
-        fila.className = "fila-cargo";
-        const texto = document.createElement("span");
-        texto.textContent = `#${c.id_cargo} ${c.concepto} - saldo ${pesos(c.saldo_pendiente)}`;
-        const entrada = document.createElement("input");
-        entrada.type = "number";
-        entrada.step = "0.01";
-        entrada.min = "0";
-        entrada.max = c.saldo_pendiente;     // no deja escribir más que el saldo
-        entrada.placeholder = "Monto";
-        entrada.dataset.idCargo = c.id_cargo;
-        fila.appendChild(texto);
-        fila.appendChild(entrada);
-        contenedor.appendChild(fila);
+    // Dos columnas lado a lado: cuotas mensuales y cargos extraordinarios
+    const grupos = [
+        { titulo: "Cuotas mensuales", tipo: "CUOTA_MENSUAL" },
+        { titulo: "Cargos extraordinarios", tipo: "EXTRAORDINARIO" },
+    ];
+    const columnas = document.createElement("div");
+    columnas.className = "columnas-cargos";
+    grupos.forEach(g => {
+        const columna = document.createElement("div");
+        const titulo = document.createElement("div");
+        titulo.className = "grupo-cargos";
+        titulo.textContent = g.titulo;
+        columna.appendChild(titulo);
+        const delGrupo = pendientes.filter(c => c.tipo_cargo === g.tipo);
+        if (delGrupo.length === 0) {
+            const vacio = document.createElement("p");
+            vacio.className = "sin-cargos";
+            vacio.textContent = "Sin cargos pendientes";
+            columna.appendChild(vacio);
+        }
+        delGrupo.forEach(c => agregarFilaCargo(columna, c));
+        columnas.appendChild(columna);
     });
+    contenedor.innerHTML = "";
+    contenedor.appendChild(columnas);
+}
+
+// Una fila de cargo: texto con el saldo y la casilla para el monto a abonar
+function agregarFilaCargo(contenedor, c) {
+    const fila = document.createElement("div");
+    fila.className = "fila-cargo";
+    const texto = document.createElement("span");
+    texto.textContent = `#${c.id_cargo} ${c.concepto} - saldo ${pesos(c.saldo_pendiente)}`;
+    const entrada = document.createElement("input");
+    entrada.type = "number";
+    entrada.step = "0.01";
+    entrada.min = "0";
+    entrada.max = c.saldo_pendiente;     // no deja escribir más que el saldo
+    entrada.placeholder = "Monto";
+    entrada.dataset.idCargo = c.id_cargo;
+    fila.appendChild(texto);
+    fila.appendChild(entrada);
+    contenedor.appendChild(fila);
 }
 
 // Tabla de pagos con botón Cancelar

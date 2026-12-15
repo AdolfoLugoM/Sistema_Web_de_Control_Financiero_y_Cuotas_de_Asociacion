@@ -1,3 +1,16 @@
+/* ---------- Colores del sistema ---------- */
+/* Verde de marca: se define UNA sola vez y se usa en botones, barra superior y menú */
+:root {
+    --color-primario: #166534;        /* verde esmeralda oscuro */
+    --color-primario-hover: #14532d;  /* un tono más oscuro para hover y botones de la barra */
+}
+
+/* En modo oscuro el verde se aclara un poco para que se distinga del fondo */
+[data-tema="oscuro"] {
+    --color-primario: #15803d;
+    --color-primario-hover: #166534;
+}
+
 * { 
     box-sizing: border-box; 
 }
@@ -49,7 +62,7 @@ button {
     padding: .7rem; 
     border: 0; 
     border-radius: 8px;
-    background: #2563eb; 
+    background: var(--color-primario); 
     color: #fff; 
     font-size: 1rem; 
     cursor: pointer; 
@@ -71,7 +84,7 @@ button:disabled {
 }
 
 .ok { 
-    color: #16a34a; 
+    color: #15803d; 
 }
 
 /* ---------- Panel ---------- */
@@ -79,7 +92,7 @@ button:disabled {
     display: flex; 
     justify-content: space-between; 
     align-items: center;
-    background: #0f172a; 
+    background: var(--color-primario); 
     color: #fff; 
     padding: .8rem 1.5rem; 
 }
@@ -92,7 +105,7 @@ button:disabled {
 .barra button { 
     margin: 0; width: auto; 
     padding: .45rem .9rem; 
-    background: #334155; 
+    background: var(--color-primario-hover); 
 }
 
 /* Panel con barra lateral (sidebar) a la izquierda y contenido a la derecha */
@@ -127,7 +140,7 @@ button:disabled {
 }
 
 .menu button.activo { 
-    background: #2563eb; 
+    background: var(--color-primario); 
     color: #fff; 
 }
 
@@ -265,6 +278,8 @@ aunque una etiqueta ocupe 2 líneas */
 .formulario button { 
     width: auto; 
     padding: .6rem 1.4rem; 
+    display: block;      /* botón de envío (Crear, Registrar, Ver corte) a la derecha del formulario */
+    margin-left: auto;
 }
 
 /* ---------- Pagos ---------- */
@@ -293,6 +308,37 @@ aunque una etiqueta ocupe 2 líneas */
     text-decoration: line-through; 
 }
 
+/* Título de cada grupo de cargos (mensuales / extraordinarios) al registrar un pago */
+.columnas-cargos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;   /* dos columnas iguales */
+    gap: 0 1.5rem;
+    align-items: start;
+}
+
+.sin-cargos {
+    color: #94a3b8;
+    font-size: .85rem;
+    margin: .6rem 0;
+}
+
+/* En pantallas chicas las dos columnas pasan a una sola */
+@media (max-width: 700px) {
+    .columnas-cargos { grid-template-columns: 1fr; }
+}
+
+.grupo-cargos {
+    margin-top: 1rem;
+    padding-bottom: .25rem;
+    font-size: .85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--color-primario);
+    text-align: left;
+    border-bottom: 2px solid var(--color-primario);
+}
+
 /* ---------- Corte de caja ---------- */
 .boton-link { 
     display: inline-block; 
@@ -300,7 +346,7 @@ aunque una etiqueta ocupe 2 líneas */
     margin-left: .5rem; 
     padding: .6rem 1.4rem;
     border-radius: 8px; 
-    background: #16a34a; 
+    background: var(--color-primario); 
     color: #fff; 
     text-decoration: none; 
 }
@@ -316,7 +362,7 @@ aunque una etiqueta ocupe 2 líneas */
 
 /* ---------- Usuarios ---------- */
 .btn-chico.verde { 
-    background: #16a34a; 
+    background: var(--color-primario); 
 }
 
 .inactivo { 
@@ -449,7 +495,21 @@ th, td, .num {
 }
 
 .btn-tema:hover {
-    background: #475569;
+    background: rgba(255, 255, 255, .18);
+}
+
+/* Botón de tema flotante (login, que no tiene barra superior) */
+.btn-tema-flotante {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    width: auto;
+    margin: 0;
+}
+
+/* En el login el botón flota sobre el fondo, así que el hover usa un verde sólido (no el blanco translúcido de la barra) */
+.btn-tema-flotante:hover {
+    background: var(--color-primario-hover);
 }
 
 .icono-sol {
@@ -470,7 +530,7 @@ th, td, .num {
 }
 
 [data-tema="oscuro"] body {
-    background: #0b1220;
+    background: #0b130f;
     color: #e2e8f0;
 }
 
@@ -480,20 +540,20 @@ th, td, .num {
 [data-tema="oscuro"] .tabla-caja,
 [data-tema="oscuro"] .menu,
 [data-tema="oscuro"] .modal-caja {
-    background: #111b2e;
+    background: #12201a;
 }
 
 [data-tema="oscuro"] .menu {
-    border-right-color: #1f2a44;
+    border-right-color: #1f3a2c;
 }
 
 [data-tema="oscuro"] .menu button {
-    background: #1e293b;
+    background: #1a2e23;
     color: #e2e8f0;
 }
 
 [data-tema="oscuro"] .menu button.activo {
-    background: #2563eb;
+    background: var(--color-primario);
     color: #fff;
 }
 
@@ -501,20 +561,20 @@ th, td, .num {
 [data-tema="oscuro"] select,
 [data-tema="oscuro"] .formulario input,
 [data-tema="oscuro"] .formulario select {
-    background: #0f172a;
+    background: #0d1812;
     color: #e2e8f0;
-    border-color: #334155;
+    border-color: #2c4a3a;
 }
 
 [data-tema="oscuro"] th {
-    background: #0f172a;
+    background: #0d1812;
     color: #94a3b8;
 }
 
 [data-tema="oscuro"] th,
 [data-tema="oscuro"] td,
 [data-tema="oscuro"] .fila-cargo {
-    border-bottom-color: #1f2a44;
+    border-bottom-color: #1f3a2c;
 }
 
 [data-tema="oscuro"] .dato span {
@@ -522,7 +582,7 @@ th, td, .num {
 }
 
 [data-tema="oscuro"] .btn-gris {
-    background: #334155;
+    background: #2a3f33;
     color: #e2e8f0;
 }
 
@@ -538,12 +598,12 @@ th, td, .num {
 }
 
 [data-tema="oscuro"] .perfil {
-    background: #1e293b;
+    background: #1a2e23;
     color: #cbd5e1;
 }
 
 [data-tema="oscuro"] .perfil:hover {
-    background: #334155;
+    background: #2a3f33;
 }
 
 .menu button svg {
