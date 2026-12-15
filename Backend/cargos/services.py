@@ -33,12 +33,14 @@ def crear_cargo(*, admin: Usuario, miembro: Usuario, tipo_cargo: str,
         fecha_emision=fecha_emision, fecha_vencimiento=fecha_vencimiento,
     )
 
-# Cargo EXTRAORDINARIO para TODO el padrón (todos los miembros activos).
+# Cargo (mensual o extraordinario) para TODO el padrón (todos los miembros activos).
 # atomic: o se crean todos los cargos, o no se crea ninguno.
 @transaction.atomic
-def crear_cargo_extraordinario_padron(*, admin: Usuario, concepto: str,
-                                      monto_total: Decimal, fecha_emision: date,
-                                      fecha_vencimiento: date | None = None) -> list[Cargo]:
+def crear_cargo_padron(*, admin: Usuario, tipo_cargo: str, concepto: str,
+                       monto_total: Decimal, fecha_emision: date,
+                       fecha_vencimiento: date | None = None,
+                       periodo_mes: int | None = None,
+                       periodo_anio: int | None = None) -> list[Cargo]:
     if not admin.es_admin:
         raise ReglaNegocioError("Solo un administrador crea cargos")
     # Padrón = miembros activos (los administradores no pagan cuotas).
@@ -48,8 +50,9 @@ def crear_cargo_extraordinario_padron(*, admin: Usuario, concepto: str,
     # Reutiliza crear_cargo: las mismas validaciones para cada miembro.
     return [
         crear_cargo(admin=admin, miembro=m,
-                    tipo_cargo=TipoCargo.EXTRAORDINARIO, concepto=concepto,
+                    tipo_cargo=tipo_cargo, concepto=concepto,
                     monto_total=monto_total, fecha_emision=fecha_emision,
-                    fecha_vencimiento=fecha_vencimiento)
+                    fecha_vencimiento=fecha_vencimiento,
+                    periodo_mes=periodo_mes, periodo_anio=periodo_anio)
         for m in miembros
     ]
