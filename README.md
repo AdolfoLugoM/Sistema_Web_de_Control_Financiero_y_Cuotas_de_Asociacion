@@ -110,8 +110,3 @@ Cubren las reglas de pagos (abonos parciales, no pagar de más, cancelación, at
 - Registrar o cancelar un pago es atómico (transacción): si algo falla, no se guarda nada.
 - El archivo `.env` está en `.gitignore` y no se sube al repositorio.
 
-## Cambiar la contraseña de un usuario
-Por ahora se hace desde la terminal, dentro de `Backend`:
-```powershell
-python manage.py changepassword correo@ejemplo.com
-```
