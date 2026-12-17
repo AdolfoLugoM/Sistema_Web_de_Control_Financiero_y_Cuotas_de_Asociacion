@@ -76,17 +76,12 @@ pip install -r requirements.txt
 Cuando el entorno está activo, la terminal muestra `(venv)` al inicio de la línea. Cada vez que abras una
 terminal nueva para trabajar en el proyecto, entra a `Backend` y vuelve a correr `venv\Scripts\activate`.
 
-<<<<<<< HEAD
 > Si PowerShell dice que la ejecución de scripts está deshabilitada, corre una sola vez
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y vuelve a activar el entorno.
 
 ### 5. Crear el archivo `.env`
 Crea un archivo llamado exactamente `.env` dentro de `Backend/` (junto a `manage.py`) con este contenido,
 cambiando los valores por los tuyos:
-=======
-## Configuración (.env)
-Crea un archivo `.env` dentro de `Backend/` con:
->>>>>>> b2a549e4ed585a6084c03397bf95c8715da30cb6
 ```
 SECRET_KEY=pon-aqui-una-clave-larga-y-secreta
 DEBUG=True
