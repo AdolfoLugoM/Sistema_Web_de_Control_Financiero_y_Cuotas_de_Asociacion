@@ -37,7 +37,7 @@ pip install -r requirements.txt
 ```
 
 ## Configuración (.env)
-Crea un archivo `.env` dentro de `Backend/` (NUNCA lo subas a GitHub) con:
+Crea un archivo `.env` dentro de `Backend/` con:
 ```
 SECRET_KEY=pon-aqui-una-clave-larga-y-secreta
 DEBUG=True
